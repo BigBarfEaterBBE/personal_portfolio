@@ -5,6 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Image Animation</title>
         <style>
+            .hidden {
+                display: none;
+            }
             body {
                 display: flex;
                 justify-content: center;
@@ -28,129 +31,34 @@
                 position: absolute;
                 transform-origin: top left;
             }
+            .rectangle {
+                position: absolute;
+                left: 0px;
+                top: 626px;
+                width: 976px;
+                height: 104px;
+                background-color: #111;
+            }
+            #textbox-bg {
+                position: absolute;
+                width: 961px;
+                height: 168px;
+                left: 7px;
+                top: 559px;
+            }
         </style>
     </head>
     <body>
         <div id="viewport-wrapper">
             <div id="viewport">
-                <canvas id="animation-canvas"></canvas>
                 
+                <canvas id="animation-canvas"></canvas>
+                <div class="rectangle"></div>
+                <img src="assets/text_box_bg.png" id="textbox-bg" class="hidden">
             </div>
         </div>
-        <script>
-            // Defining src folders + # frames in each
-            const folderConfigs = [
-                {path: 'walkup_frames', total_frames: 29},
-                {path: 'light_frames', total_frames: 49},
-                {path: 'battle_intro_frames', total_frames: 90}
-            ];
-
-            let imagePaths = [];
-            const preloadedImages = [];
-            let currentIndex = 0;
-            let animationInterval;
-            const canvas = document.getElementById('animation-canvas');
-            const ctx = canvas.getContext("2d");
-
-            const frameInterval = 40; // ms between each frame 40ms  = 25fps
-            let lastTime = null;
-
-            // Fit entire animation height + width to screen
-            function fitViewport() {
-                // Retrieve full animation height + width
-                const designWidth = document.getElementById("viewport").offsetWidth;
-                const designHeight = document.getElementById("viewport").offsetHeight;
-
-                const scale = Math.min(
-                    window.innerWidth / designWidth,
-                    window.innerHeight / designHeight
-                );
-
-                const wrapper = document.getElementById("viewport-wrapper");
-
-                wrapper.style.transform = `scale(${scale})`;
-
-                wrapper.style.left = `${(window.innerWidth - designWidth * scale) / 2}px`;
-                wrapper.style.top = `${(window.innerHeight - designHeight * scale) / 2}px`;
-            }
-
-            // Automate file name generation across folders
-            function generateAllPaths() {
-                folderConfigs.forEach(folder => {
-                    for (let i = 1; i <= folder.total_frames; i++) {
-                        // Pad to three digits: 1 -> 001
-                        const frameNumber = String(i).padStart(3, '0');
-                        imagePaths.push(`assets/${folder.path}/frame_${frameNumber}.webp`);
-                    }
-                });
-            }
-
-            // Preload images into browser memory
-            function preloadImages() {
-                return Promise.all(
-                    imagePaths.map(path => {
-                        return new Promise((resolve, reject) => {
-                            const img = new Image();
-                            
-                            img.onload = () => resolve(img);
-                            img.onerror = () => {
-                                reject(`Failed to load: ${path}`);
-                            };
-
-                            img.src = path;
-                        });
-                    })
-                );
-            }
-            
-
-            // Loop through frames if frame interval has passed
-            function animate(timestamp) {
-                if (lastTime == null) {
-                    lastTime = timestamp;
-                }
-
-                if (timestamp - lastTime >= frameInterval) {
-
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(
-                        preloadedImages[currentIndex], 0, 0
-                    );
-
-                    currentIndex = (currentIndex + 1) % preloadedImages.length;
-                    lastTime += frameInterval;
-                }
-
-                requestAnimationFrame(animate);
-            }
-
-            // Start animation loop w/ 40ms btwn each frame
-            function startAnimation() {
-                // Set intial image instantly
-                ctx.drawImage(
-                    preloadedImages[0], 0, 0
-                );
-
-                currentIndex = 1;
-                requestAnimationFrame(animate);
-            }
-
-            // Intitialize everything on load
-            document.addEventListener("DOMContentLoaded", async () => {
-                try {
-                    generateAllPaths();
-                    preloadedImages.push(...await preloadImages());
-
-                    canvas.width = 976;
-                    canvas.height = 730;
-                    fitViewport();
-                    startAnimation();
-                } catch (err) {
-                    console.error("Failed to load images:", err);
-                }
-            });
-
-            window.addEventListener("resize", fitViewport);
-        </script>
+        <script src="dialogue.js"></script>
+        <script src="animation.js"></script>
+        <script src="events.js"></script>
     </body>
 </html>
